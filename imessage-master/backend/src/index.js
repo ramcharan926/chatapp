@@ -34,7 +34,7 @@ app.use(express.json());
 
 const allowedOrigins = [
   "http://localhost:5173",
-  "https://chatapp-six-dun.vercel.app",
+  "hhttps://chatapp-bxzyotol-ramcharan927.vercel.app",
 ];
 
 app.use(
