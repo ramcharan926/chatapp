@@ -42,8 +42,11 @@ export const useAuthStore = create((set, get) => ({
     set({ socket });
 
     socket.on("getOnlineUsers", (userIds) => {
-      set({ onlineUsers: userIds });
-    });
+  console.log("MY USER ID:", user._id);
+  console.log("ONLINE USER IDS:", userIds);
+
+  set({ onlineUsers: userIds });
+});
   },
 
   disconnectSocket: () => {
