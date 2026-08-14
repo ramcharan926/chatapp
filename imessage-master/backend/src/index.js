@@ -3,7 +3,7 @@ import cors from "cors";
 
 import "dotenv/config";
 
-import fs from "fs";
+import fs from "fs";//file system 
 import path from "path";
 
 import { clerkMiddleware } from "@clerk/express";
@@ -24,6 +24,9 @@ const publicDir = path.join(process.cwd(), "public");
 
 // It's important that you don't parse the webhook event data,
 // it should be in the raw format
+//// Handles webhook requests sent by Clerk to this endpoint.
+// Keeps the request body raw so Clerk's webhook signature can be verified.
+// Passes the webhook data to clerkWebhook for processing.
 app.use(
   "/api/webhooks/clerk",
   express.raw({ type: "application/json" }),
@@ -31,12 +34,13 @@ app.use(
 );
 
 app.use(express.json());
-
+//only cors allow these two requests only
 const allowedOrigins = [
   "http://localhost:5173",
   "https://chatapp-six-dun.vercel.app",
 ];
-
+//t tells the backend which frontend origins are allowed to communicate with it.
+//// CORS allows requests from these frontend origins and enables credentials (cookies/auth)
 app.use(
   cors({
     origin: allowedOrigins,

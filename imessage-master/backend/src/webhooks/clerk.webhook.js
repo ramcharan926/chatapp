@@ -1,7 +1,7 @@
 import express from "express";
 import User from "../models/user.model.js";
 import { verifyWebhook } from "@clerk/backend/webhooks";
-
+//This code listens for messages from Clerk, verifies that they genuinely came from Clerk, and then keeps our MongoDB users synchronized with Clerk
 const router = express.Router();
 
 router.post("/", async (req, res) => {
@@ -19,7 +19,7 @@ router.post("/", async (req, res) => {
       headers: new Headers(req.headers),
       body: payload,
     });
-
+    //After verifyWebhook() successfully verifies the Clerk webhook, it gives you the verified event data, and you store it in evt.
     // throws if the signature is wrong or the body was tampered with; only then do we trust evt.
     const evt = await verifyWebhook(request, { signingSecret });
 
@@ -38,6 +38,7 @@ router.post("/", async (req, res) => {
         { clerkId: u.id, email, fullName, profilePic: u.image_url },
         { new: true, upsert: true, setDefaultsOnInsert: true },
       );
+      //upsert means update the user  otherwise create the user
     }
 
     if (evt.type === "user.deleted") {

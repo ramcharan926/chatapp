@@ -22,9 +22,10 @@ const messageSchema = new mongoose.Schema(
       type: String,
     },
   },
-  { timestamps: true },
+  { timestamps: true },//createrdAt and updatedAt
 );
 
 const Message = mongoose.model("Message", messageSchema);
-
+//Create a MongoDB model called Message using this schema
 export default Message;
+//Make Message available so that other JavaScript files can import and use it

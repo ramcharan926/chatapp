@@ -26,6 +26,7 @@ async function uploadChatMedia(file) {
     fileName,
     folder: "/chat",
   });
+  //"Store this file inside the /chat folder.
 
   return result.url;
 }

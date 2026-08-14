@@ -2,11 +2,11 @@ import User from "../models/user.model.js";
 import Message from "../models/message.model.js";
 import { hasImageKitConfig, uploadChatMedia } from "../lib/imagekit.js";
 import { getReceiverSocketId, io } from "../lib/socket.js";
-
+//this function does get all other users who can appear in the chat sidebar $ne means not equal.
 export async function getUsersForSidebar(req, res) {
   try {
     const loggedInUserId = req.user._id;
-
+    //get all users except myself 
     const filteredUsers = await User.find({ _id: { $ne: loggedInUserId } }).select("-clerkId");
 
     res.status(200).json(filteredUsers);
@@ -15,10 +15,10 @@ export async function getUsersForSidebar(req, res) {
     res.status(500).json({ message: "Internal server error" });
   }
 }
-
+//only gives Sidebar = WHO you chatted with.
 export async function getConversationsForSidebar(req, res) {
   try {
-    const loggedInUserId = req.user._id;
+    const loggedInUserId = req.user._id;//currently logged in user 
 
     const conversations = await Message.aggregate([
       // 1. Keep only the messages I sent or received.
@@ -31,7 +31,7 @@ export async function getConversationsForSidebar(req, res) {
           lastMessageAt: { $max: "$createdAt" },
         },
       },
-      // 3. Put the most recent conversation at the top.
+      // 3. Put the most recent conversation at the top.-1 means descending 
       { $sort: { lastMessageAt: -1 } },
       // 4. Look up each partner's user profile (comes back as an array).
       { $lookup: { from: "users", localField: "_id", foreignField: "_id", as: "user" } },
@@ -40,33 +40,35 @@ export async function getConversationsForSidebar(req, res) {
       // 6. Hide the private clerkId field from the result.
       { $project: { clerkId: 0 } },
     ]);
-
+     
     res.status(200).json(conversations);
   } catch (error) {
     console.error("Error in getConversationsForSidebar:", error.message);
     res.status(500).json({ message: "Internal server error" });
   }
 }
-
+//Chat window = WHAT you chatted about.
+//semder is him,receiver is me or sendere is me receiver is him
 export async function getMessages(req, res) {
   try {
     const { id: userToChatId } = req.params;
     const myId = req.user._id;
-
+    //we need both directions of messages here
     const messages = await Message.find({
       $or: [
         { senderId: myId, receiverId: userToChatId },
         { senderId: userToChatId, receiverId: myId },
       ],
     }).sort({ createdAt: 1 });
-
+    //sorts from oldest to newest
+    //send all messages to react
     res.status(200).json(messages);
   } catch (error) {
     console.error("Error in getMessages:", error.message);
     res.status(500).json({ message: "Internal server error" });
   }
 }
-
+//create a new message like the post 
 export async function sendMessage(req, res) {
   try {
     const { text } = req.body;
@@ -75,8 +77,9 @@ export async function sendMessage(req, res) {
 
     let imageUrl;
     let videoUrl;
-
+ //multer puts the updated file into req.file
     if (req.file) {
+      //this checks whether the imagekit private key exists
       if (!hasImageKitConfig()) {
         return res.status(500).json({ message: "Media upload is not configured" });
       }
@@ -85,7 +88,7 @@ export async function sendMessage(req, res) {
       if (req.file.mimetype.startsWith("video/")) videoUrl = url;
       else imageUrl = url;
     }
-
+   //create mongodb message
     const newMessage = new Message({
       senderId,
       receiverId,
@@ -101,7 +104,7 @@ export async function sendMessage(req, res) {
     if (receiverSocketId) {
       io.to(receiverSocketId).emit("newMessage", newMessage);
     }
-
+    //201 created
     res.status(201).json(newMessage);
   } catch (error) {
     console.error("Error in sendMessage:", error.message);

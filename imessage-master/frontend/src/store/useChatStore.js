@@ -105,15 +105,17 @@ export const useChatStore = create(
       setSelectedUser: (selectedUser) => set({ selectedUser }),
 
       setActiveConversationId: (activeConversationId) => {
-        set((state) => ({
-          activeConversationId,
-          selectedUser:
-            state.users.find((user) => user._id === activeConversationId) ||
-            state.conversations.find((user) => user._id === activeConversationId) ||
-            null,
-          messages: activeConversationId ? state.messages : [],
-        }));
-      },
+  console.log("SELECTED USER ID:", activeConversationId);
+
+  set((state) => ({
+    activeConversationId,
+    selectedUser:
+      state.users.find((user) => user._id === activeConversationId) ||
+      state.conversations.find((user) => user._id === activeConversationId) ||
+      null,
+    messages: activeConversationId ? state.messages : [],
+  }));
+},
 
       setSearchQuery: (searchQuery) => set({ searchQuery }),
       setSidebarTab: (sidebarTab) => set({ sidebarTab }),
